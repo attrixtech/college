@@ -5,7 +5,7 @@
 <div class="max-w-4xl mx-auto bg-white rounded-xl shadow-sm border border-slate-200 p-6 md:p-8">
     <div class="border-b border-slate-200 pb-4 mb-6">
         <h1 class="text-2xl font-bold text-slate-900">Online Admission Application Form (2026-27)</h1>
-        <p class="text-sm text-slate-500 mt-1">NEP 2020 &amp; CBCS Programmes &bull; Application Fee: ₹500 (UPI / Card / NetBanking)</p>
+        <p class="text-sm text-slate-500 mt-1">NEP 2020 &amp; CBCS Programmes &bull; Application Fee: {{ \App\Support\CountryProfile::currencySymbol() }}500 (Online Payment / Card / Bank Transfer)</p>
     </div>
 
     <form method="POST" action="{{ route('admission.public.store') }}" enctype="multipart/form-data" class="space-y-6">
@@ -105,8 +105,8 @@
         </div>
 
         <div class="flex items-center justify-between pt-4 border-t border-slate-200">
-            <span class="text-xs text-slate-500">Payment Mode: Instant UPI / Razorpay Demo (₹500)</span>
-            <button type="submit" class="px-6 py-2.5 rounded-lg bg-indigo-600 text-white font-semibold text-sm hover:bg-indigo-700">Pay ₹500 &amp; Submit Application</button>
+            <span class="text-xs text-slate-500">Payment Mode: Instant Online Payment Demo ({{ \App\Support\CountryProfile::currencySymbol() }}500)</span>
+            <button type="submit" class="px-6 py-2.5 rounded-lg bg-indigo-600 text-white font-semibold text-sm hover:bg-indigo-700">Pay {{ \App\Support\CountryProfile::currencySymbol() }}500 &amp; Submit Application</button>
         </div>
     </form>
 </div>

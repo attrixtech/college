@@ -78,8 +78,8 @@
                     <div class="font-semibold mb-2">Fee Ledger</div>
                     @foreach($student->feeAccounts as $fa)
                         <div class="p-3 rounded bg-slate-50 border border-slate-200">
-                            <div>Total: ₹{{ number_format($fa->total_amount, 2) }} &bull; Paid: ₹{{ number_format($fa->paid_amount, 2) }}</div>
-                            <div class="font-bold text-rose-600 mt-1">Balance: ₹{{ number_format($fa->balance_amount, 2) }} ({{ $fa->status }})</div>
+                            <div>Total: {{ \App\Support\CountryProfile::currencySymbol() }}{{ number_format($fa->total_amount, 2) }} &bull; Paid: {{ \App\Support\CountryProfile::currencySymbol() }}{{ number_format($fa->paid_amount, 2) }}</div>
+                            <div class="font-bold text-rose-600 mt-1">Balance: {{ \App\Support\CountryProfile::currencySymbol() }}{{ number_format($fa->balance_amount, 2) }} ({{ $fa->status }})</div>
                         </div>
                     @endforeach
                 </div>

@@ -70,6 +70,7 @@ use App\Models\TransportRoute;
 use App\Models\TransportVehicle;
 use App\Models\User;
 use App\Models\Vendor;
+use App\Support\CountryProfile;
 use Illuminate\Database\Seeder;
 use Illuminate\Support\Facades\Hash;
 use Illuminate\Support\Str;
@@ -79,46 +80,51 @@ class CollegeErpSeeder extends Seeder
     public function run(): void
     {
         $password = Hash::make('password');
+        $brandName = CountryProfile::brandName();
+        $domain = CountryProfile::brandDomain();
+        $seedCountry = CountryProfile::seedCode();
+        $loc0 = CountryProfile::sampleLocation(0, $seedCountry);
+        $loc1 = CountryProfile::sampleLocation(1, $seedCountry);
 
         // 1. Campuses & Colleges
         $mainCampus = Campus::create([
-            'code' => 'BLR-01',
+            'code' => 'CMP-01',
             'name' => 'Main Campus',
-            'city' => 'Bengaluru',
-            'state' => 'Karnataka',
-            'address' => '120 Knowledge Park, Yelahanka, Bengaluru - 560064',
-            'phone' => '+91-80-28460000',
-            'email' => 'info@thrumble.college',
+            'city' => CountryProfile::city($seedCountry),
+            'state' => CountryProfile::state($seedCountry),
+            'address' => CountryProfile::fullAddress($seedCountry),
+            'phone' => CountryProfile::phone($seedCountry),
+            'email' => CountryProfile::brandEmail('info'),
         ]);
 
         $northCampus = Campus::create([
-            'code' => 'PUN-02',
-            'name' => 'Pune Campus',
-            'city' => 'Pune',
-            'state' => 'Maharashtra',
-            'address' => '45 Hinjewadi Phase 2, Pune - 411057',
-            'phone' => '+91-20-22930000',
-            'email' => 'pune@thrumble.college',
+            'code' => 'CMP-02',
+            'name' => $loc1['city'] . ' Campus',
+            'city' => $loc1['city'],
+            'state' => $loc1['state'],
+            'address' => $loc1['full'],
+            'phone' => CountryProfile::samplePhone(1, $seedCountry),
+            'email' => CountryProfile::brandEmail('campus2'),
         ]);
 
         $collegeTech = College::create([
             'campus_id' => $mainCampus->id,
             'code' => 'TCIT',
-            'name' => 'thrumble.college Institute of Technology',
-            'university_affiliation' => 'Visvesvaraya Technological University (VTU)',
+            'name' => $brandName . ' Institute of Technology',
+            'university_affiliation' => 'Autonomous Technological University',
             'aishe_code' => 'C-12345',
             'naac_grade' => 'A+',
-            'principal_name' => 'Dr. Raghavendra Rao',
+            'principal_name' => 'Dr. ' . CountryProfile::samplePerson(0, $seedCountry),
         ]);
 
         $collegeArts = College::create([
             'campus_id' => $northCampus->id,
             'code' => 'TCCAC',
-            'name' => 'thrumble.college Arts & Commerce',
-            'university_affiliation' => 'Savitribai Phule Pune University (SPPU)',
+            'name' => $brandName . ' Arts & Commerce',
+            'university_affiliation' => 'Regional University of Arts & Commerce',
             'aishe_code' => 'C-54321',
             'naac_grade' => 'A',
-            'principal_name' => 'Dr. Meenakshi Deshmukh',
+            'principal_name' => 'Dr. ' . CountryProfile::samplePerson(1, $seedCountry),
         ]);
 
         // 2. Academic & Financial Years
@@ -165,49 +171,55 @@ class CollegeErpSeeder extends Seeder
 
         // 4. Demo Users
         $adminUser = User::create([
-            'name' => 'Vijay Goswami (Admin)',
-            'email' => 'admin@thrumble.college',
+            'name' => CountryProfile::samplePerson(2, $seedCountry) . ' (Admin)',
+            'email' => CountryProfile::demoEmail('admin'),
             'password' => $password,
             'role_id' => $roles['super_admin']->id,
             'campus_id' => $mainCampus->id,
             'college_id' => $collegeTech->id,
-            'phone' => '9845012345',
+            'phone' => CountryProfile::samplePhone(0, $seedCountry),
         ]);
 
+        $facultyName = 'Prof. ' . CountryProfile::samplePerson(3, $seedCountry);
         $facultyUser = User::create([
-            'name' => 'Prof. Ananya Sharma',
-            'email' => 'faculty@thrumble.college',
+            'name' => $facultyName,
+            'email' => CountryProfile::demoEmail('faculty'),
             'password' => $password,
             'role_id' => $roles['faculty']->id,
             'campus_id' => $mainCampus->id,
             'college_id' => $collegeTech->id,
-            'phone' => '9845022222',
+            'phone' => CountryProfile::samplePhone(1, $seedCountry),
         ]);
 
+        $studentPrimaryName = CountryProfile::samplePerson(4, $seedCountry);
         $studentUser = User::create([
-            'name' => 'Aarav Kulkarni',
-            'email' => 'student@thrumble.college',
+            'name' => $studentPrimaryName,
+            'email' => CountryProfile::demoEmail('student'),
             'password' => $password,
             'role_id' => $roles['student']->id,
             'campus_id' => $mainCampus->id,
             'college_id' => $collegeTech->id,
-            'phone' => '9900112233',
+            'phone' => CountryProfile::samplePhone(2, $seedCountry),
         ]);
 
+        $parentPrimaryName = CountryProfile::samplePerson(5, $seedCountry);
         $parentUser = User::create([
-            'name' => 'Suresh Kulkarni',
-            'email' => 'parent@thrumble.college',
+            'name' => $parentPrimaryName,
+            'email' => CountryProfile::demoEmail('parent'),
             'password' => $password,
             'role_id' => $roles['parent']->id,
             'campus_id' => $mainCampus->id,
             'college_id' => $collegeTech->id,
-            'phone' => '9845099887',
+            'phone' => CountryProfile::samplePhone(3, $seedCountry),
         ]);
 
         // 5. Departments & Courses
-        $deptCse = Department::create(['college_id' => $collegeTech->id, 'code' => 'CSE', 'name' => 'Computer Science & Engineering', 'hod_name' => 'Dr. Vikramaditya Nair']);
-        $deptEce = Department::create(['college_id' => $collegeTech->id, 'code' => 'ECE', 'name' => 'Electronics & Communication', 'hod_name' => 'Dr. Kavita Iyer']);
-        $deptCom = Department::create(['college_id' => $collegeArts->id, 'code' => 'COM', 'name' => 'Commerce & Management', 'hod_name' => 'Prof. Rajeshwari Joshi']);
+        $hodCseName = 'Dr. ' . CountryProfile::samplePerson(6, $seedCountry);
+        $hodEceName = 'Dr. ' . CountryProfile::samplePerson(7, $seedCountry);
+        $hodComName = 'Prof. ' . CountryProfile::samplePerson(8, $seedCountry);
+        $deptCse = Department::create(['college_id' => $collegeTech->id, 'code' => 'CSE', 'name' => 'Computer Science & Engineering', 'hod_name' => $hodCseName]);
+        $deptEce = Department::create(['college_id' => $collegeTech->id, 'code' => 'ECE', 'name' => 'Electronics & Communication', 'hod_name' => $hodEceName]);
+        $deptCom = Department::create(['college_id' => $collegeArts->id, 'code' => 'COM', 'name' => 'Commerce & Management', 'hod_name' => $hodComName]);
 
         $courseBtech = Course::create([
             'department_id' => $deptCse->id,
@@ -287,19 +299,19 @@ class CollegeErpSeeder extends Seeder
             'college_id' => $collegeTech->id,
             'department_id' => $deptCse->id,
             'staff_id' => 'FAC-101',
-            'full_name' => 'Prof. Ananya Sharma',
-            'email' => 'faculty@thrumble.college',
-            'phone' => '9845022222',
+            'full_name' => $facultyName,
+            'email' => CountryProfile::demoEmail('faculty'),
+            'phone' => CountryProfile::samplePhone(1, $seedCountry),
             'employee_type' => 'Faculty',
             'designation' => 'Associate Professor',
-            'qualification' => 'Ph.D. (IISc Bengaluru)',
+            'qualification' => 'Ph.D. (Computer Science)',
             'experience_years' => 9,
             'specialization' => 'Database Systems & AI',
             'joining_date' => '2018-06-01',
             'basic_salary' => 68000,
             'bank_account_no' => '30124567890',
-            'ifsc_code' => 'SBIN0004321',
-            'pan_number' => 'ABCDE1234F',
+            'ifsc_code' => 'BANK0004321',
+            'pan_number' => CountryProfile::sampleTaxId(0, $seedCountry),
             'uan_number' => '100987654321',
         ]);
 
@@ -307,12 +319,12 @@ class CollegeErpSeeder extends Seeder
             'college_id' => $collegeTech->id,
             'department_id' => $deptCse->id,
             'staff_id' => 'FAC-102',
-            'full_name' => 'Dr. Vikramaditya Nair',
-            'email' => 'vikram.nair@thrumble.college',
-            'phone' => '9845033333',
+            'full_name' => $hodCseName,
+            'email' => CountryProfile::brandEmail('faculty2'),
+            'phone' => CountryProfile::samplePhone(4, $seedCountry),
             'employee_type' => 'Faculty',
             'designation' => 'Professor & HOD',
-            'qualification' => 'Ph.D. (IIT Madras)',
+            'qualification' => 'Ph.D. (Distributed Systems)',
             'experience_years' => 15,
             'specialization' => 'Algorithms & Distributed Systems',
             'joining_date' => '2014-07-10',
@@ -323,12 +335,12 @@ class CollegeErpSeeder extends Seeder
             'college_id' => $collegeTech->id,
             'department_id' => $deptEce->id,
             'staff_id' => 'FAC-103',
-            'full_name' => 'Dr. Kavita Iyer',
-            'email' => 'kavita.iyer@thrumble.college',
-            'phone' => '9845044444',
+            'full_name' => $hodEceName,
+            'email' => CountryProfile::brandEmail('faculty3'),
+            'phone' => CountryProfile::samplePhone(5, $seedCountry),
             'employee_type' => 'Faculty',
             'designation' => 'Professor',
-            'qualification' => 'Ph.D. (NIT Surathkal)',
+            'qualification' => 'Ph.D. (Electronics Engineering)',
             'experience_years' => 12,
             'specialization' => 'VLSI & Embedded IoT',
             'joining_date' => '2016-08-01',
@@ -339,9 +351,9 @@ class CollegeErpSeeder extends Seeder
             'college_id' => $collegeTech->id,
             'department_id' => $deptCse->id,
             'staff_id' => 'STF-201',
-            'full_name' => 'Mahesh Hegde',
-            'email' => 'mahesh.hegde@thrumble.college',
-            'phone' => '9845055555',
+            'full_name' => CountryProfile::samplePerson(9, $seedCountry),
+            'email' => CountryProfile::brandEmail('staff1'),
+            'phone' => CountryProfile::samplePhone(6, $seedCountry),
             'employee_type' => 'Non-Teaching',
             'designation' => 'Chief Warden & Lab Superintendent',
             'qualification' => 'M.Sc. Electronics',
@@ -424,16 +436,19 @@ class CollegeErpSeeder extends Seeder
 
         // 9. Students & Guardians
         $studentsData = [
-            ['Aarav Kulkarni', 'student@thrumble.college', '9900112233', 'Male', 'General', 'TC26CS001', 'ADM-2026-001', '1TC25CS001', $studentUser->id],
-            ['Priya Deshpande', 'priya.d@thrumble.college', '9900112234', 'Female', 'EWS', 'TC26CS002', 'ADM-2026-002', '1TC25CS002', null],
-            ['Rohan Verma', 'rohan.v@thrumble.college', '9900112235', 'Male', 'OBC', 'TC26CS003', 'ADM-2026-003', '1TC25CS003', null],
-            ['Sneha Patil', 'sneha.p@thrumble.college', '9900112236', 'Female', 'SC', 'TC26CS004', 'ADM-2026-004', '1TC25CS004', null],
-            ['Karthik Reddy', 'karthik.r@thrumble.college', '9900112237', 'Male', 'General', 'TC26CS005', 'ADM-2026-005', '1TC25CS005', null],
-            ['Anjali Kumari', 'anjali.k@thrumble.college', '9900112238', 'Female', 'ST', 'TC26CS006', 'ADM-2026-006', '1TC25CS006', null],
+            [$studentPrimaryName, CountryProfile::demoEmail('student'), CountryProfile::samplePhone(2, $seedCountry), 'Male', 'General', 'TC26CS001', 'ADM-2026-001', '1TC25CS001', $studentUser->id],
+            [CountryProfile::samplePerson(10, $seedCountry), CountryProfile::brandEmail('student2'), CountryProfile::samplePhone(3, $seedCountry), 'Female', 'EWS', 'TC26CS002', 'ADM-2026-002', '1TC25CS002', null],
+            [CountryProfile::samplePerson(11, $seedCountry), CountryProfile::brandEmail('student3'), CountryProfile::samplePhone(4, $seedCountry), 'Male', 'OBC', 'TC26CS003', 'ADM-2026-003', '1TC25CS003', null],
+            [CountryProfile::samplePerson(1, $seedCountry), CountryProfile::brandEmail('student4'), CountryProfile::samplePhone(5, $seedCountry), 'Female', 'SC', 'TC26CS004', 'ADM-2026-004', '1TC25CS004', null],
+            [CountryProfile::samplePerson(2, $seedCountry), CountryProfile::brandEmail('student5'), CountryProfile::samplePhone(6, $seedCountry), 'Male', 'General', 'TC26CS005', 'ADM-2026-005', '1TC25CS005', null],
+            [CountryProfile::samplePerson(3, $seedCountry), CountryProfile::brandEmail('student6'), CountryProfile::samplePhone(7, $seedCountry), 'Female', 'ST', 'TC26CS006', 'ADM-2026-006', '1TC25CS006', null],
         ];
 
         $students = [];
         foreach ($studentsData as $idx => $sd) {
+            $stuLoc = CountryProfile::sampleLocation($idx, $seedCountry);
+            $nameParts = explode(' ', $sd[0]);
+            $lastName = $nameParts[1] ?? 'Parent';
             $stu = Student::create([
                 'user_id' => $sd[8],
                 'college_id' => $collegeTech->id,
@@ -453,9 +468,9 @@ class CollegeErpSeeder extends Seeder
                 'blood_group' => 'O+',
                 'category' => $sd[4],
                 'aadhaar_last4' => '432' . $idx,
-                'permanent_address' => 'Bengaluru, Karnataka',
-                'emergency_contact_name' => 'Suresh ' . explode(' ', $sd[0])[1] ?? 'Parent',
-                'emergency_contact_phone' => '984509988' . $idx,
+                'permanent_address' => $stuLoc['city'] . ', ' . $stuLoc['state'],
+                'emergency_contact_name' => $idx === 0 ? $parentPrimaryName : ('Mr. ' . $lastName),
+                'emergency_contact_phone' => CountryProfile::samplePhone($idx + 3, $seedCountry),
                 'admission_date' => '2025-08-01',
                 'status' => 'Active',
             ]);
@@ -465,9 +480,9 @@ class CollegeErpSeeder extends Seeder
                 'student_id' => $stu->id,
                 'parent_user_id' => $idx === 0 ? $parentUser->id : null,
                 'relation' => 'Father',
-                'name' => $idx === 0 ? 'Suresh Kulkarni' : 'Mr. ' . $sd[0] . ' Sr.',
-                'phone' => '984509988' . $idx,
-                'email' => $idx === 0 ? 'parent@thrumble.college' : null,
+                'name' => $idx === 0 ? $parentPrimaryName : 'Mr. ' . $sd[0] . ' Sr.',
+                'phone' => CountryProfile::samplePhone($idx + 3, $seedCountry),
+                'email' => $idx === 0 ? CountryProfile::demoEmail('parent') : null,
                 'occupation' => 'Engineer',
                 'annual_income' => 850000,
             ]);
@@ -493,11 +508,11 @@ class CollegeErpSeeder extends Seeder
         // 10. Enquiries & Online Admission Applications
         AdmissionEnquiry::create([
             'enquiry_no' => 'ENQ-2026-001',
-            'student_name' => 'Siddharth Malhotra',
-            'phone' => '9811223344',
-            'email' => 'siddharth@example.com',
+            'student_name' => CountryProfile::samplePerson(8, $seedCountry),
+            'phone' => CountryProfile::samplePhone(0, $seedCountry),
+            'email' => 'enquiry1@' . $domain,
             'source' => 'Online',
-            'campaign_name' => 'JEE Mains 2026 Drive',
+            'campaign_name' => 'Admissions 2026 Drive',
             'course_id' => $courseBtech->id,
             'counsellor_id' => $adminUser->id,
             'status' => 'Follow-up',
@@ -507,37 +522,37 @@ class CollegeErpSeeder extends Seeder
 
         AdmissionEnquiry::create([
             'enquiry_no' => 'ENQ-2026-002',
-            'student_name' => 'Meera Krishnan',
-            'phone' => '9811223355',
+            'student_name' => CountryProfile::samplePerson(9, $seedCountry),
+            'phone' => CountryProfile::samplePhone(1, $seedCountry),
             'source' => 'Walk-in',
             'course_id' => $courseMtech->id,
             'counsellor_id' => $adminUser->id,
             'status' => 'Converted',
-            'notes' => 'GATE qualified, applied online.',
+            'notes' => 'Entrance qualified, applied online.',
         ]);
 
         AdmissionApplication::create([
             'application_no' => 'APP-2026-1001',
             'academic_session_id' => $session->id,
             'course_id' => $courseBtech->id,
-            'full_name' => 'Ishaan Chatterjee',
-            'email' => 'ishaan.c@example.com',
-            'phone' => '9876543210',
+            'full_name' => CountryProfile::samplePerson(10, $seedCountry),
+            'email' => 'applicant1@' . $domain,
+            'phone' => CountryProfile::samplePhone(2, $seedCountry),
             'dob' => '2008-03-14',
             'gender' => 'Male',
             'category' => 'General',
             'aadhaar_number' => '123456789012',
             'aadhaar_consent' => true,
-            'father_name' => 'Subhash Chatterjee',
-            'class_10_board' => 'CBSE',
+            'father_name' => CountryProfile::samplePerson(11, $seedCountry),
+            'class_10_board' => 'National Board',
             'class_10_percentage' => 94.20,
-            'class_12_board' => 'CBSE',
+            'class_12_board' => 'National Board',
             'class_12_percentage' => 91.50,
-            'entrance_exam_name' => 'KCET / JEE',
+            'entrance_exam_name' => 'National Entrance Exam',
             'entrance_score' => 89.40,
             'merit_score' => 90.45,
             'application_fee_status' => 'Paid',
-            'payment_txn_id' => 'RZP_TXN_998877',
+            'payment_txn_id' => 'PAY_TXN_998877',
             'status' => 'Verified',
         ]);
 
@@ -545,21 +560,21 @@ class CollegeErpSeeder extends Seeder
             'application_no' => 'APP-2026-1002',
             'academic_session_id' => $session->id,
             'course_id' => $courseBtech->id,
-            'full_name' => 'Neha Gupta',
-            'email' => 'neha.g@example.com',
-            'phone' => '9876543211',
+            'full_name' => CountryProfile::samplePerson(1, $seedCountry),
+            'email' => 'applicant2@' . $domain,
+            'phone' => CountryProfile::samplePhone(3, $seedCountry),
             'dob' => '2008-07-21',
             'gender' => 'Female',
             'category' => 'EWS',
-            'class_10_board' => 'ICSE',
+            'class_10_board' => 'State Board',
             'class_10_percentage' => 92.00,
-            'class_12_board' => 'ISC',
+            'class_12_board' => 'State Board',
             'class_12_percentage' => 88.60,
-            'entrance_exam_name' => 'JEE Main',
+            'entrance_exam_name' => 'National Entrance Exam',
             'entrance_score' => 85.00,
             'merit_score' => 86.80,
             'application_fee_status' => 'Paid',
-            'payment_txn_id' => 'RZP_TXN_998878',
+            'payment_txn_id' => 'PAY_TXN_998878',
             'status' => 'Submitted',
         ]);
 
@@ -612,7 +627,7 @@ class CollegeErpSeeder extends Seeder
         // 12. Library Books & Issues
         $book1 = LibraryBook::create(['isbn' => '978-0262046305', 'accession_no' => 'ACC-1001', 'barcode' => 'LIB1001', 'title' => 'Introduction to Algorithms (CLRS)', 'author' => 'Thomas H. Cormen', 'publisher' => 'MIT Press', 'subject_category' => 'Computer Science', 'rack_location' => 'R1-A2', 'total_copies' => 10, 'available_copies' => 8]);
         $book2 = LibraryBook::create(['isbn' => '978-0078022159', 'accession_no' => 'ACC-1002', 'barcode' => 'LIB1002', 'title' => 'Database System Concepts', 'author' => 'Silberschatz, Korth', 'publisher' => 'McGraw Hill', 'subject_category' => 'Database', 'rack_location' => 'R1-B4', 'total_copies' => 8, 'available_copies' => 7]);
-        LibraryBook::create(['isbn' => '978-0134685991', 'accession_no' => 'ACC-1003', 'barcode' => 'LIB1003', 'title' => 'Effective Java', 'author' => 'Joshua Bloch', 'publisher' => 'Addison-Wesley', 'subject_category' => 'Programming', 'rack_location' => 'R2-C1', 'book_type' => 'E-Book', 'ebook_url' => 'https://library.thrumble.college/ebooks/effective-java.pdf', 'total_copies' => 1, 'available_copies' => 1]);
+        LibraryBook::create(['isbn' => '978-0134685991', 'accession_no' => 'ACC-1003', 'barcode' => 'LIB1003', 'title' => 'Effective Java', 'author' => 'Joshua Bloch', 'publisher' => 'Addison-Wesley', 'subject_category' => 'Programming', 'rack_location' => 'R2-C1', 'book_type' => 'E-Book', 'ebook_url' => 'https://library.' . $domain . '/ebooks/effective-java.pdf', 'total_copies' => 1, 'available_copies' => 1]);
 
         LibraryIssue::create([
             'library_book_id' => $book1->id,
@@ -701,39 +716,39 @@ class CollegeErpSeeder extends Seeder
 
         FixedAsset::create(['asset_code' => 'FA-CSE-01', 'name' => 'HP ProLiant Campus Server', 'category' => 'IT Infrastructure', 'department_id' => $deptCse->id, 'purchase_date' => '2025-04-10', 'purchase_cost' => 450000, 'depreciation_rate' => 15, 'current_value' => 382500]);
 
-        $vendor = Vendor::create(['name' => 'TechBridge India Pvt Ltd', 'gstin' => '29AABCT1234F1Z5', 'pan' => 'AABCT1234F', 'contact_person' => 'Arun Kumar', 'phone' => '9880011223', 'email' => 'sales@techbridge.in', 'category' => 'IT & Lab Equipment']);
+        $vendor = Vendor::create(['name' => CountryProfile::sampleCompany(0, $seedCountry), 'gstin' => CountryProfile::sampleTaxId(0, $seedCountry), 'pan' => CountryProfile::sampleTaxId(1, $seedCountry), 'contact_person' => CountryProfile::samplePerson(10, $seedCountry), 'phone' => CountryProfile::samplePhone(7, $seedCountry), 'email' => 'sales@' . $domain, 'category' => 'IT & Lab Equipment']);
         $req = PurchaseRequisition::create(['req_no' => 'PR-2026-001', 'department_id' => $deptCse->id, 'requested_by' => $facultyUser->id, 'item_description' => '30x Dell OptiPlex Workstations for AI Lab', 'quantity' => 30, 'estimated_cost' => 1650000, 'status' => 'PO Created']);
         PurchaseOrder::create(['po_no' => 'PO-2026-001', 'vendor_id' => $vendor->id, 'purchase_requisition_id' => $req->id, 'order_date' => now()->subDays(7)->toDateString(), 'total_amount' => 1620000, 'status' => 'Ordered']);
         InventoryItem::create(['item_code' => 'INV-LAB-01', 'name' => 'Digital Oscilloscope 100MHz', 'category' => 'Lab Equipment', 'department_id' => $deptEce->id, 'quantity' => 18, 'unit' => 'Units', 'reorder_level' => 5]);
 
         // 14. Hostel & Transport
-        $hostelBoys = Hostel::create(['name' => 'Vivekananda Boys Hostel', 'type' => 'Boys', 'warden_id' => $staff1->id, 'total_rooms' => 60, 'capacity' => 180, 'monthly_fee' => 4500, 'mess_fee' => 3500]);
-        Hostel::create(['name' => 'Kalpana Chawla Girls Hostel', 'type' => 'Girls', 'warden_id' => $fac1->id, 'total_rooms' => 50, 'capacity' => 150, 'monthly_fee' => 4500, 'mess_fee' => 3500]);
+        $hostelBoys = Hostel::create(['name' => 'North Wing Boys Hostel', 'type' => 'Boys', 'warden_id' => $staff1->id, 'total_rooms' => 60, 'capacity' => 180, 'monthly_fee' => 4500, 'mess_fee' => 3500]);
+        Hostel::create(['name' => 'South Wing Girls Hostel', 'type' => 'Girls', 'warden_id' => $fac1->id, 'total_rooms' => 50, 'capacity' => 150, 'monthly_fee' => 4500, 'mess_fee' => 3500]);
 
         $room101 = HostelRoom::create(['hostel_id' => $hostelBoys->id, 'floor' => '1st Floor', 'room_no' => 'B-101', 'capacity' => 3, 'occupied_beds' => 1, 'room_type' => 'Triple']);
         HostelAllocation::create(['hostel_id' => $hostelBoys->id, 'hostel_room_id' => $room101->id, 'student_id' => $students[0]->id, 'bed_no' => 'B1', 'check_in_date' => '2026-07-15']);
         HostelActivity::create(['hostel_id' => $hostelBoys->id, 'student_id' => $students[0]->id, 'activity_type' => 'Outing Request', 'title' => 'Weekend Home Visit', 'details' => 'Leaving Friday 5 PM, returning Sunday 8 PM.', 'status' => 'Approved']);
 
-        $bus1 = TransportVehicle::create(['registration_no' => 'KA-01-F-4521', 'vehicle_type' => 'Bus', 'capacity' => 50, 'driver_name' => 'Ramesh Gowda', 'driver_phone' => '9845111222', 'driver_license' => 'KA01-20150045678', 'gps_device_id' => 'GPS-BUS-01', 'last_fuel_liters' => 120]);
-        $route1 = TransportRoute::create(['route_name' => 'Route 1: Majestic - Hebbal - Campus', 'transport_vehicle_id' => $bus1->id, 'stops_json' => ['Majestic', 'Mekhri Circle', 'Hebbal', 'Yelahanka', 'Campus'], 'monthly_fee' => 1800]);
-        TransportAllocation::create(['transport_route_id' => $route1->id, 'student_id' => $students[1]->id, 'pickup_stop' => 'Hebbal', 'start_date' => '2026-07-15']);
+        $bus1 = TransportVehicle::create(['registration_no' => 'BUS-01-4521', 'vehicle_type' => 'Bus', 'capacity' => 50, 'driver_name' => CountryProfile::samplePerson(11, $seedCountry), 'driver_phone' => CountryProfile::samplePhone(4, $seedCountry), 'driver_license' => 'DL-20150045678', 'gps_device_id' => 'GPS-BUS-01', 'last_fuel_liters' => 120]);
+        $route1 = TransportRoute::create(['route_name' => 'Route 1: Central Hub - ' . $loc0['city'] . ' - Campus', 'transport_vehicle_id' => $bus1->id, 'stops_json' => ['Central Hub', 'City Center', 'North Avenue', $loc0['city'], 'Campus'], 'monthly_fee' => 1800]);
+        TransportAllocation::create(['transport_route_id' => $route1->id, 'student_id' => $students[1]->id, 'pickup_stop' => 'North Avenue', 'start_date' => '2026-07-15']);
 
         // 15. LMS
-        LmsMaterial::create(['subject_id' => $subDbms->id, 'faculty_id' => $fac1->id, 'title' => 'Unit 1: ER Model & Relational Algebra Notes', 'material_type' => 'PDF', 'file_url' => 'https://lms.thrumble.college/dbms-unit1.pdf', 'description' => 'Comprehensive lecture notes with solved GATE questions.']);
+        LmsMaterial::create(['subject_id' => $subDbms->id, 'faculty_id' => $fac1->id, 'title' => 'Unit 1: ER Model & Relational Algebra Notes', 'material_type' => 'PDF', 'file_url' => 'https://lms.' . $domain . '/dbms-unit1.pdf', 'description' => 'Comprehensive lecture notes with solved practice questions.']);
         $assign = LmsAssignment::create(['subject_id' => $subDbms->id, 'faculty_id' => $fac1->id, 'title' => 'Assignment 1: Normalize College Schema to BCNF', 'description' => 'Submit SQL DDL and normalization steps.', 'due_date' => now()->addDays(7)->toDateString(), 'max_marks' => 20]);
-        LmsSubmission::create(['lms_assignment_id' => $assign->id, 'student_id' => $students[0]->id, 'submission_url' => 'https://github.com/aarav/dbms-bcnf', 'submission_notes' => 'Completed all 5 relations.', 'submitted_at' => now(), 'marks_obtained' => 18, 'feedback' => 'Well structured ER diagram.']);
+        LmsSubmission::create(['lms_assignment_id' => $assign->id, 'student_id' => $students[0]->id, 'submission_url' => 'https://github.com/student/dbms-bcnf', 'submission_notes' => 'Completed all 5 relations.', 'submitted_at' => now(), 'marks_obtained' => 18, 'feedback' => 'Well structured ER diagram.']);
         LmsDiscussion::create(['subject_id' => $subDbms->id, 'user_id' => $studentUser->id, 'topic' => 'Difference between 3NF and BCNF', 'message' => 'Can someone share a practical example where 3NF is satisfied but BCNF fails?']);
 
         // 16. Placements
-        $comp1 = PlacementCompany::create(['name' => 'Tata Consultancy Services (TCS)', 'industry' => 'IT Services', 'hr_name' => 'Divya Menon', 'hr_email' => 'campus@tcs.com', 'hr_phone' => '022-67789999']);
-        $comp2 = PlacementCompany::create(['name' => 'Razorpay', 'industry' => 'FinTech', 'hr_name' => 'Karan Mehta', 'hr_email' => 'university@razorpay.com', 'hr_phone' => '080-45678900']);
+        $comp1 = PlacementCompany::create(['name' => CountryProfile::sampleCompany(1, $seedCountry), 'industry' => 'IT Services', 'hr_name' => CountryProfile::samplePerson(7, $seedCountry), 'hr_email' => 'campus@' . $domain, 'hr_phone' => CountryProfile::samplePhone(5, $seedCountry)]);
+        $comp2 = PlacementCompany::create(['name' => CountryProfile::sampleCompany(2, $seedCountry), 'industry' => 'FinTech', 'hr_name' => CountryProfile::samplePerson(8, $seedCountry), 'hr_email' => 'university@' . $domain, 'hr_phone' => CountryProfile::samplePhone(6, $seedCountry)]);
         $drive1 = PlacementDrive::create(['placement_company_id' => $comp1->id, 'job_title' => 'Software Engineer (Digital)', 'package_lpa' => 7.50, 'eligibility_cgpa' => 6.50, 'drive_date' => now()->addDays(15)->toDateString(), 'drive_type' => 'Full-Time', 'status' => 'Upcoming']);
         $drive2 = PlacementDrive::create(['placement_company_id' => $comp2->id, 'job_title' => 'Backend Engineering Intern', 'package_lpa' => 14.00, 'eligibility_cgpa' => 7.50, 'drive_date' => now()->addDays(22)->toDateString(), 'drive_type' => 'Internship', 'status' => 'Upcoming']);
         PlacementApplication::create(['placement_drive_id' => $drive1->id, 'student_id' => $students[0]->id, 'aptitude_score' => 86, 'status' => 'Shortlisted']);
         PlacementApplication::create(['placement_drive_id' => $drive2->id, 'student_id' => $students[1]->id, 'aptitude_score' => 92, 'status' => 'Selected']);
 
         // 17. Scholarships, Certificates, Grievances, Events, Alumni
-        $sch1 = Scholarship::create(['name' => 'NSP Post-Matric SC/ST Scholarship', 'scheme_type' => 'Government', 'amount' => 25000, 'eligibility_criteria' => 'SC/ST category with family income < 2.5 LPA', 'academic_session_id' => $session->id]);
+        $sch1 = Scholarship::create(['name' => 'Post-Matric Need-Based Scholarship', 'scheme_type' => 'Government', 'amount' => 25000, 'eligibility_criteria' => 'Need-based category with qualifying family income', 'academic_session_id' => $session->id]);
         $sch2 = Scholarship::create(['name' => 'Merit Excellence Award', 'scheme_type' => 'Merit', 'amount' => 15000, 'eligibility_criteria' => 'SGPA >= 9.0', 'academic_session_id' => $session->id]);
         ScholarshipApplication::create(['scholarship_id' => $sch1->id, 'student_id' => $students[3]->id, 'status' => 'Approved', 'disbursed_amount' => 25000, 'disbursed_at' => now()->subDays(10)->toDateString()]);
         ScholarshipApplication::create(['scholarship_id' => $sch2->id, 'student_id' => $students[0]->id, 'status' => 'Verified']);
@@ -759,27 +774,33 @@ class CollegeErpSeeder extends Seeder
             'status' => 'Under Review',
         ]);
 
-        CampusEvent::create(['title' => 'TechUtsav 2026 - National Hackathon', 'category' => 'Workshop', 'event_date' => now()->addDays(12)->toDateString(), 'venue' => 'Main Auditorium', 'budget' => 150000, 'department_id' => $deptCse->id, 'status' => 'Planned']);
-        Alumnus::create(['full_name' => 'Nikhil Kamath (Batch 2021)', 'email' => 'nikhil@alumni.thrumble.college', 'phone' => '9880098800', 'graduation_year' => 2021, 'course_id' => $courseBtech->id, 'current_company' => 'Google India', 'designation' => 'Senior Software Engineer', 'city' => 'Bengaluru', 'is_mentor' => true, 'donation_total' => 50000]);
+        CampusEvent::create(['title' => 'TechFest 2026 - National Hackathon', 'category' => 'Workshop', 'event_date' => now()->addDays(12)->toDateString(), 'venue' => 'Main Auditorium', 'budget' => 150000, 'department_id' => $deptCse->id, 'status' => 'Planned']);
+        Alumnus::create(['full_name' => CountryProfile::samplePerson(6, $seedCountry) . ' (Batch 2021)', 'email' => 'alumni1@' . $domain, 'phone' => CountryProfile::samplePhone(5, $seedCountry), 'graduation_year' => 2021, 'course_id' => $courseBtech->id, 'current_company' => CountryProfile::sampleCompany(3, $seedCountry), 'designation' => 'Senior Software Engineer', 'city' => $loc0['city'], 'is_mentor' => true, 'donation_total' => 50000]);
 
         // 18. Accreditation (NAAC/NIRF/AISHE) & Research
         AccreditationRecord::create(['framework' => 'NAAC', 'cycle_year' => '2026-27', 'criterion' => 'Criterion 1: Curricular Aspects', 'metric_code' => '1.1.1', 'title' => 'NEP 2020 & CBCS Curriculum Implementation', 'score_or_value' => '3.65 / 4.00', 'department_id' => $deptCse->id, 'status' => 'Verified']);
         AccreditationRecord::create(['framework' => 'NIRF', 'cycle_year' => '2026', 'criterion' => 'TLR & Graduation Outcomes', 'metric_code' => 'NIRF-ENGG', 'title' => 'Faculty-Student Ratio & Placement Median Salary', 'score_or_value' => 'Rank Band 101-150', 'status' => 'Submitted']);
         AccreditationRecord::create(['framework' => 'AISHE', 'cycle_year' => '2025-26', 'criterion' => 'DCF-II Institutional Data', 'metric_code' => 'C-12345', 'title' => 'Annual AISHE Portal Data Upload', 'score_or_value' => 'Uploaded & Certified', 'status' => 'Approved']);
 
-        ResearchRecord::create(['record_type' => 'Patent', 'title' => 'AI-Based Low-Cost Soil Moisture Sensor for Indian Farmers', 'lead_name' => 'Dr. Kavita Iyer', 'department_id' => $deptEce->id, 'patent_no' => 'IN-202641009812', 'year' => 2026, 'status' => 'Granted']);
-        ResearchRecord::create(['record_type' => 'Research Grant', 'title' => 'DST-SERB Grant on Multilingual Indic LLM', 'lead_name' => 'Prof. Ananya Sharma', 'department_id' => $deptCse->id, 'funding_agency' => 'DST-SERB, Govt. of India', 'grant_amount' => 2400000, 'year' => 2026, 'status' => 'Ongoing']);
+        ResearchRecord::create(['record_type' => 'Patent', 'title' => 'AI-Based Low-Cost Soil Moisture Sensor for Smart Agriculture', 'lead_name' => $hodEceName, 'department_id' => $deptEce->id, 'patent_no' => 'PAT-202641009812', 'year' => 2026, 'status' => 'Granted']);
+        ResearchRecord::create(['record_type' => 'Research Grant', 'title' => 'National Research Grant on Multilingual LLM', 'lead_name' => $facultyName, 'department_id' => $deptCse->id, 'funding_agency' => 'National Research Foundation', 'grant_amount' => 2400000, 'year' => 2026, 'status' => 'Ongoing']);
 
         // 19. Announcements, Notification Logs, Audit Logs & System Settings
         Announcement::create(['title' => 'Odd Semester End-Term Exam Timetable Published', 'message' => 'All B.Tech & B.Com students can download their Exam Timetable and Admit Cards from the Student Portal.', 'target_audience' => 'All', 'channel' => 'Portal', 'published_at' => now(), 'created_by' => $adminUser->id]);
-        Announcement::create(['title' => 'Fee Payment Reminder: Odd Semester Due 30 Nov', 'message' => 'Students with pending tuition fees are requested to clear dues via UPI/NetBanking to avoid late penalty.', 'target_audience' => 'Students', 'channel' => 'WhatsApp', 'published_at' => now(), 'created_by' => $adminUser->id]);
+        Announcement::create(['title' => 'Fee Payment Reminder: Odd Semester Due 30 Nov', 'message' => 'Students with pending tuition fees are requested to clear dues online to avoid late penalty.', 'target_audience' => 'Students', 'channel' => 'WhatsApp', 'published_at' => now(), 'created_by' => $adminUser->id]);
 
-        NotificationLog::create(['recipient_name' => 'Aarav Kulkarni', 'recipient_contact' => '9900112233', 'channel' => 'WhatsApp', 'subject' => 'Admit Card Ready', 'message' => 'Your Nov 2026 Admit Card is ready for download.', 'status' => 'Sent', 'sent_at' => now()]);
-        AuditLog::create(['user_id' => $adminUser->id, 'action' => 'SEED_INITIALIZED', 'module' => 'System', 'description' => 'Initialized Indian College Management Software with 30 modules.', 'ip_address' => '127.0.0.1']);
+        NotificationLog::create(['recipient_name' => $students[0]->full_name, 'recipient_contact' => $students[0]->phone, 'channel' => 'WhatsApp', 'subject' => 'Admit Card Ready', 'message' => 'Your Nov 2026 Admit Card is ready for download.', 'status' => 'Sent', 'sent_at' => now()]);
+        AuditLog::create(['user_id' => $adminUser->id, 'action' => 'SEED_INITIALIZED', 'module' => 'System', 'description' => 'Initialized ' . $brandName . ' with 30 modules.', 'ip_address' => '127.0.0.1']);
 
-        SystemSetting::create(['group_name' => 'general', 'key' => 'institution_name', 'value' => 'thrumble.college']);
+        SystemSetting::create(['group_name' => 'general', 'key' => 'institution_name', 'value' => $brandName]);
+        SystemSetting::create(['group_name' => 'general', 'key' => 'country_code', 'value' => $seedCountry]);
+        SystemSetting::create(['group_name' => 'general', 'key' => 'currency_code', 'value' => CountryProfile::currencyCode($seedCountry)]);
+        SystemSetting::create(['group_name' => 'general', 'key' => 'currency_symbol', 'value' => CountryProfile::currencySymbol($seedCountry)]);
+        SystemSetting::create(['group_name' => 'general', 'key' => 'tax_label', 'value' => CountryProfile::taxLabel($seedCountry)]);
+        SystemSetting::create(['group_name' => 'general', 'key' => 'tax_rate', 'value' => (string) CountryProfile::taxRate($seedCountry)]);
+        SystemSetting::create(['group_name' => 'general', 'key' => 'tax_id', 'value' => CountryProfile::taxId($seedCountry)]);
         SystemSetting::create(['group_name' => 'grading', 'key' => 'grading_scale', 'value' => json_encode(['O' => 10, 'A+' => 9, 'A' => 8, 'B+' => 7, 'B' => 6, 'C' => 5, 'F' => 0])]);
-        SystemSetting::create(['group_name' => 'integrations', 'key' => 'payment_gateway', 'value' => 'Razorpay (UPI / Cards / NetBanking)']);
+        SystemSetting::create(['group_name' => 'integrations', 'key' => 'payment_gateway', 'value' => 'Online Payment Gateway (Cards / Bank Transfer)']);
         SystemSetting::create(['group_name' => 'integrations', 'key' => 'whatsapp_provider', 'value' => 'Meta WhatsApp Business Cloud API']);
     }
 }

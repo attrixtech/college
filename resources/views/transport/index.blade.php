@@ -7,7 +7,7 @@
     <h3 class="text-sm font-semibold text-slate-900 mb-3">Allocate Student Transport Route</h3>
     <form method="POST" action="{{ route('transport.allocate') }}" class="grid md:grid-cols-4 gap-3 text-xs">
         @csrf
-        <select name="transport_route_id" class="rounded border border-slate-300 px-3 py-2">@foreach($routes as $r)<option value="{{ $r->id }}">{{ $r->route_name }} (₹{{ $r->monthly_fee }}/mo)</option>@endforeach</select>
+        <select name="transport_route_id" class="rounded border border-slate-300 px-3 py-2">@foreach($routes as $r)<option value="{{ $r->id }}">{{ $r->route_name }} ({{ \App\Support\CountryProfile::currencySymbol() }}{{ $r->monthly_fee }}/mo)</option>@endforeach</select>
         <select name="student_id" class="rounded border border-slate-300 px-3 py-2">@foreach($students as $s)<option value="{{ $s->id }}">{{ $s->unique_student_id }} - {{ $s->full_name }}</option>@endforeach</select>
         <input type="text" name="pickup_stop" placeholder="Pickup Bus Stop *" required class="rounded border border-slate-300 px-3 py-2">
         <button class="rounded-lg bg-indigo-600 text-white font-semibold py-2">Allocate Transport</button>

@@ -27,7 +27,7 @@
             <input type="text" name="title" placeholder="Research / Patent Title *" required class="rounded border border-slate-300 px-3 py-2 col-span-2">
             <input type="text" name="lead_name" placeholder="Principal Investigator / Author *" required class="rounded border border-slate-300 px-3 py-2">
             <input type="text" name="funding_agency" placeholder="Funding Agency (DST/AICTE)" class="rounded border border-slate-300 px-3 py-2">
-            <input type="number" name="grant_amount" value="0" placeholder="Grant Amount (₹)" class="rounded border border-slate-300 px-3 py-2">
+            <input type="number" name="grant_amount" value="0" placeholder="Grant Amount ({{ \App\Support\CountryProfile::currencySymbol() }})" class="rounded border border-slate-300 px-3 py-2">
             <input type="number" name="year" value="2026" class="rounded border border-slate-300 px-3 py-2">
             <button class="col-span-2 rounded-lg bg-emerald-600 text-white font-semibold py-2">Save Research Record</button>
         </form>
@@ -50,7 +50,7 @@
         @foreach($research as $res)
             <div class="p-3 rounded bg-slate-50 border border-slate-200 flex justify-between">
                 <div><span class="px-1.5 py-0.5 rounded bg-amber-100 text-amber-800 font-bold">{{ $res->record_type }}</span> <strong>{{ $res->title }}</strong><div class="text-slate-500 mt-0.5">Lead: {{ $res->lead_name }} &bull; {{ $res->funding_agency ?? $res->patent_no ?? $res->year }}</div></div>
-                <span class="font-bold text-indigo-700">{{ $res->grant_amount > 0 ? '₹'.number_format($res->grant_amount) : $res->status }}</span>
+                <span class="font-bold text-indigo-700">{{ $res->grant_amount > 0 ? \App\Support\CountryProfile::currencySymbol().number_format($res->grant_amount) : $res->status }}</span>
             </div>
         @endforeach
     </div>

@@ -7,7 +7,7 @@
 <div class="grid md:grid-cols-4 gap-4 mb-6">
     <div class="bg-white p-4 rounded-xl border border-slate-200"><div class="text-xs text-slate-500">Student ID</div><div class="text-lg font-bold text-indigo-700">{{ $student->unique_student_id }}</div><div class="text-[11px] text-slate-500">{{ $student->course->code }} &bull; Sem {{ $student->current_semester }}</div></div>
     <div class="bg-white p-4 rounded-xl border border-slate-200"><div class="text-xs text-slate-500">Attendance</div><div class="text-2xl font-bold {{ $attendancePct < 75 ? 'text-rose-600' : 'text-emerald-600' }}">{{ $attendancePct }}%</div><div class="text-[11px] text-slate-400">Min 75% required</div></div>
-    <div class="bg-white p-4 rounded-xl border border-slate-200"><div class="text-xs text-slate-500">Fee Balance</div><div class="text-2xl font-bold text-slate-900">₹{{ number_format($student->feeAccounts->sum('balance_amount')) }}</div><div class="text-[11px] text-slate-400">Current Session</div></div>
+    <div class="bg-white p-4 rounded-xl border border-slate-200"><div class="text-xs text-slate-500">Fee Balance</div><div class="text-2xl font-bold text-slate-900">{{ \App\Support\CountryProfile::currencySymbol() }}{{ number_format($student->feeAccounts->sum('balance_amount')) }}</div><div class="text-[11px] text-slate-400">Current Session</div></div>
     <div class="bg-white p-4 rounded-xl border border-slate-200 flex flex-col justify-between">
         <div class="text-xs text-slate-500">Quick Downloads</div>
         <div class="flex gap-2 mt-2 text-xs">
@@ -50,7 +50,7 @@
             <div class="p-2 rounded bg-slate-50 border flex justify-between"><span>{{ $li->book->title ?? '' }}</span><span class="font-semibold">{{ $li->status }} (Due: {{ $li->due_date }})</span></div>
         @endforeach
         @foreach($student->feeAccounts->flatMap->payments as $pay)
-            <div class="p-2 rounded bg-emerald-50 border border-emerald-200 flex justify-between"><span>Receipt {{ $pay->receipt_no }} ({{ $pay->payment_mode }})</span><a href="{{ route('fees.receipt', $pay) }}" target="_blank" class="underline font-semibold">₹{{ number_format($pay->amount) }} Print</a></div>
+            <div class="p-2 rounded bg-emerald-50 border border-emerald-200 flex justify-between"><span>Receipt {{ $pay->receipt_no }} ({{ $pay->payment_mode }})</span><a href="{{ route('fees.receipt', $pay) }}" target="_blank" class="underline font-semibold">{{ \App\Support\CountryProfile::currencySymbol() }}{{ number_format($pay->amount) }} Print</a></div>
         @endforeach
     </div>
 

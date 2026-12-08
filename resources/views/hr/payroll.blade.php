@@ -40,9 +40,9 @@
                 <tr>
                     <td class="p-3 font-medium">{{ $pr->employee->full_name ?? '' }}<div class="text-[10px] text-slate-400">{{ $pr->employee->staff_id ?? '' }}</div></td>
                     <td class="p-3">{{ $pr->month }}/{{ $pr->year }}</td>
-                    <td class="p-3">₹{{ number_format($pr->gross_salary, 2) }}</td>
-                    <td class="p-3 text-slate-500">PF: ₹{{ number_format($pr->pf_amount) }} | PT: ₹{{ number_format($pr->professional_tax) }} | TDS: ₹{{ number_format($pr->tds_amount) }}</td>
-                    <td class="p-3 font-bold text-emerald-700">₹{{ number_format($pr->net_salary, 2) }}</td>
+                    <td class="p-3">{{ \App\Support\CountryProfile::currencySymbol() }}{{ number_format($pr->gross_salary, 2) }}</td>
+                    <td class="p-3 text-slate-500">PF: {{ \App\Support\CountryProfile::currencySymbol() }}{{ number_format($pr->pf_amount) }} | PT: {{ \App\Support\CountryProfile::currencySymbol() }}{{ number_format($pr->professional_tax) }} | TDS: {{ \App\Support\CountryProfile::currencySymbol() }}{{ number_format($pr->tds_amount) }}</td>
+                    <td class="p-3 font-bold text-emerald-700">{{ \App\Support\CountryProfile::currencySymbol() }}{{ number_format($pr->net_salary, 2) }}</td>
                     <td class="p-3">{{ $pr->bank_ref }}</td>
                     <td class="p-3"><a href="{{ route('payroll.payslip', $pr) }}" target="_blank" class="text-indigo-600 underline font-medium">Print Payslip</a></td>
                 </tr>

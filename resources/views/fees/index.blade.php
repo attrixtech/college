@@ -33,8 +33,8 @@
                 @foreach($accounts as $acc)
                     <tr>
                         <td class="p-3 font-medium">{{ $acc->student->full_name ?? '' }}<div class="text-[10px] text-slate-400">{{ $acc->student->unique_student_id ?? '' }}</div></td>
-                        <td class="p-3">₹{{ number_format($acc->total_amount) }}<div class="text-[10px] text-emerald-600">Concession: ₹{{ number_format($acc->concession_amount) }}</div></td>
-                        <td class="p-3">₹{{ number_format($acc->paid_amount) }}<div class="font-bold {{ $acc->balance_amount > 0 ? 'text-rose-600' : 'text-emerald-600' }}">Bal: ₹{{ number_format($acc->balance_amount) }}</div></td>
+                        <td class="p-3">{{ \App\Support\CountryProfile::currencySymbol() }}{{ number_format($acc->total_amount) }}<div class="text-[10px] text-emerald-600">Concession: {{ \App\Support\CountryProfile::currencySymbol() }}{{ number_format($acc->concession_amount) }}</div></td>
+                        <td class="p-3">{{ \App\Support\CountryProfile::currencySymbol() }}{{ number_format($acc->paid_amount) }}<div class="font-bold {{ $acc->balance_amount > 0 ? 'text-rose-600' : 'text-emerald-600' }}">Bal: {{ \App\Support\CountryProfile::currencySymbol() }}{{ number_format($acc->balance_amount) }}</div></td>
                         <td class="p-3">
                             @if($acc->balance_amount > 0)
                                 <form method="POST" action="{{ route('fees.collect', $acc) }}" class="flex gap-1 items-center">
@@ -63,7 +63,7 @@
                         <div class="text-slate-500">{{ $p->student->full_name ?? '' }} &bull; {{ $p->payment_mode }}</div>
                     </div>
                     <div class="text-right">
-                        <div class="font-bold text-emerald-700">₹{{ number_format($p->amount, 2) }}</div>
+                        <div class="font-bold text-emerald-700">{{ \App\Support\CountryProfile::currencySymbol() }}{{ number_format($p->amount, 2) }}</div>
                         <a href="{{ route('fees.receipt', $p) }}" target="_blank" class="text-indigo-600 underline text-[11px]">Print Receipt</a>
                     </div>
                 </div>

@@ -84,7 +84,7 @@ class LibraryController extends Controller
         $today = now();
         $due = \Carbon\Carbon::parse($issue->due_date);
         $overdueDays = $today->gt($due) ? $due->diffInDays($today) : 0;
-        $fine = $overdueDays * 5; // ₹5 per day overdue fine
+        $fine = $overdueDays * 5; // 5 per day overdue fine
 
         $issue->update([
             'return_date' => $today->toDateString(),
@@ -95,7 +95,7 @@ class LibraryController extends Controller
 
         $issue->book->increment('available_copies');
 
-        return back()->with('success', "Book returned. Overdue fine calculated: ₹{$fine}.");
+        return back()->with('success', 'Book returned. Overdue fine calculated: ' . \App\Support\CountryProfile::currencySymbol() . "{$fine}.");
     }
 
     public function renewBook(LibraryIssue $issue): RedirectResponse

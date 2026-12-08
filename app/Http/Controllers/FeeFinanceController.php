@@ -56,7 +56,7 @@ class FeeFinanceController extends Controller
 
         FeeStructure::create($data);
 
-        return back()->with('success', 'Fee structure created (Total: ₹' . number_format($data['total_fee'], 2) . ').');
+        return back()->with('success', 'Fee structure created (Total: ' . \App\Support\CountryProfile::currencySymbol() . number_format($data['total_fee'], 2) . ').');
     }
 
     public function collectFee(Request $request, StudentFeeAccount $account): RedirectResponse

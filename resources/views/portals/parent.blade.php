@@ -18,7 +18,7 @@
 <div class="grid md:grid-cols-3 gap-4 mb-6">
     <div class="bg-white p-4 rounded-xl border border-slate-200"><div class="text-xs text-slate-500">Ward</div><div class="text-lg font-bold">{{ $selectedChild->full_name }}</div><div class="text-xs text-slate-500">{{ $selectedChild->course->name }} &bull; Sem {{ $selectedChild->current_semester }}</div></div>
     <div class="bg-white p-4 rounded-xl border border-slate-200"><div class="text-xs text-slate-500">Attendance Status</div><div class="text-2xl font-bold {{ $attendancePct < 75 ? 'text-rose-600' : 'text-emerald-600' }}">{{ $attendancePct }}%</div></div>
-    <div class="bg-white p-4 rounded-xl border border-slate-200"><div class="text-xs text-slate-500">Outstanding Fees</div><div class="text-2xl font-bold text-rose-600">₹{{ number_format($selectedChild->feeAccounts->sum('balance_amount')) }}</div></div>
+    <div class="bg-white p-4 rounded-xl border border-slate-200"><div class="text-xs text-slate-500">Outstanding Fees</div><div class="text-2xl font-bold text-rose-600">{{ \App\Support\CountryProfile::currencySymbol() }}{{ number_format($selectedChild->feeAccounts->sum('balance_amount')) }}</div></div>
 </div>
 
 <div class="grid lg:grid-cols-2 gap-6">

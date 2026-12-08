@@ -11,7 +11,7 @@
             <select name="department_id" class="rounded border border-slate-300 px-3 py-2">@foreach($departments as $d)<option value="{{ $d->id }}">{{ $d->code }}</option>@endforeach</select>
             <input type="number" name="quantity" value="1" min="1" placeholder="Qty" class="rounded border border-slate-300 px-3 py-2">
             <input type="text" name="item_description" placeholder="Item Description *" required class="rounded border border-slate-300 px-3 py-2 col-span-2">
-            <input type="number" step="0.01" name="estimated_cost" placeholder="Estimated Cost (₹) *" required class="rounded border border-slate-300 px-3 py-2">
+            <input type="number" step="0.01" name="estimated_cost" placeholder="Estimated Cost ({{ \App\Support\CountryProfile::currencySymbol() }}) *" required class="rounded border border-slate-300 px-3 py-2">
             <button class="rounded-lg bg-indigo-600 text-white font-semibold py-2">Submit Requisition</button>
         </form>
     </div>
@@ -23,7 +23,7 @@
             <select name="vendor_id" class="rounded border border-slate-300 px-3 py-2">@foreach($vendors as $v)<option value="{{ $v->id }}">{{ $v->name }}</option>@endforeach</select>
             <select name="purchase_requisition_id" class="rounded border border-slate-300 px-3 py-2"><option value="">Direct PO</option>@foreach($requisitions as $r)<option value="{{ $r->id }}">{{ $r->req_no }}</option>@endforeach</select>
             <input type="date" name="order_date" value="{{ now()->toDateString() }}" class="rounded border border-slate-300 px-3 py-2">
-            <input type="number" step="0.01" name="total_amount" placeholder="PO Total (₹) *" required class="rounded border border-slate-300 px-3 py-2">
+            <input type="number" step="0.01" name="total_amount" placeholder="PO Total ({{ \App\Support\CountryProfile::currencySymbol() }}) *" required class="rounded border border-slate-300 px-3 py-2">
             <button class="col-span-2 rounded-lg bg-emerald-600 text-white font-semibold py-2">Generate Purchase Order</button>
         </form>
     </div>
@@ -36,10 +36,10 @@
             <thead class="bg-slate-50 border-b"><tr><th class="p-3">Ref</th><th class="p-3">Item / Vendor</th><th class="p-3">Amount</th><th class="p-3">Status</th></tr></thead>
             <tbody class="divide-y divide-slate-100">
                 @foreach($orders as $po)
-                    <tr><td class="p-3 font-semibold">{{ $po->po_no }}</td><td class="p-3">{{ $po->vendor->name ?? '' }}</td><td class="p-3">₹{{ number_format($po->total_amount) }}</td><td class="p-3"><span class="px-2 py-0.5 rounded bg-indigo-50 text-indigo-700">{{ $po->status }}</span></td></tr>
+                    <tr><td class="p-3 font-semibold">{{ $po->po_no }}</td><td class="p-3">{{ $po->vendor->name ?? '' }}</td><td class="p-3">{{ \App\Support\CountryProfile::currencySymbol() }}{{ number_format($po->total_amount) }}</td><td class="p-3"><span class="px-2 py-0.5 rounded bg-indigo-50 text-indigo-700">{{ $po->status }}</span></td></tr>
                 @endforeach
                 @foreach($requisitions as $pr)
-                    <tr><td class="p-3 font-semibold">{{ $pr->req_no }}</td><td class="p-3">{{ $pr->item_description }} (x{{ $pr->quantity }})</td><td class="p-3">₹{{ number_format($pr->estimated_cost) }}</td><td class="p-3"><span class="px-2 py-0.5 rounded bg-slate-100">{{ $pr->status }}</span></td></tr>
+                    <tr><td class="p-3 font-semibold">{{ $pr->req_no }}</td><td class="p-3">{{ $pr->item_description }} (x{{ $pr->quantity }})</td><td class="p-3">{{ \App\Support\CountryProfile::currencySymbol() }}{{ number_format($pr->estimated_cost) }}</td><td class="p-3"><span class="px-2 py-0.5 rounded bg-slate-100">{{ $pr->status }}</span></td></tr>
                 @endforeach
             </tbody>
         </table>

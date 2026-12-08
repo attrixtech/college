@@ -31,7 +31,7 @@
     </div>
     <div class="bg-white p-4 rounded-xl border border-slate-200 shadow-sm">
         <div class="text-xs text-slate-500">Outstanding Fees</div>
-        <div class="text-xl font-bold text-rose-600 mt-1">₹{{ number_format($outstandingFees) }}</div>
+        <div class="text-xl font-bold text-rose-600 mt-1">{{ \App\Support\CountryProfile::currencySymbol() }}{{ number_format($outstandingFees) }}</div>
         <div class="text-[11px] text-rose-500 mt-1">{{ $pendingFeeAccounts }} Pending Accounts</div>
     </div>
 </div>
@@ -49,12 +49,12 @@
     </div>
     <div class="bg-white p-4 rounded-xl border border-slate-200">
         <div class="text-xs text-slate-500">Total Fee & Voucher Revenue</div>
-        <div class="text-xl font-bold text-emerald-700 mt-1">₹{{ number_format($totalIncome) }}</div>
+        <div class="text-xl font-bold text-emerald-700 mt-1">{{ \App\Support\CountryProfile::currencySymbol() }}{{ number_format($totalIncome) }}</div>
         <div class="text-[11px] text-slate-400 mt-1">FY 2026-27 Receipts</div>
     </div>
     <div class="bg-white p-4 rounded-xl border border-slate-200">
         <div class="text-xs text-slate-500">Total Institutional Expenses</div>
-        <div class="text-xl font-bold text-slate-800 mt-1">₹{{ number_format($totalExpense) }}</div>
+        <div class="text-xl font-bold text-slate-800 mt-1">{{ \App\Support\CountryProfile::currencySymbol() }}{{ number_format($totalExpense) }}</div>
         <div class="text-[11px] text-slate-400 mt-1">Vouchers & Payables</div>
     </div>
 </div>
@@ -66,7 +66,7 @@
         <canvas id="courseChart" height="200"></canvas>
     </div>
     <div class="bg-white p-5 rounded-xl border border-slate-200">
-        <h3 class="text-sm font-semibold text-slate-900 mb-3">Revenue vs Expense (₹)</h3>
+        <h3 class="text-sm font-semibold text-slate-900 mb-3">Revenue vs Expense ({{ \App\Support\CountryProfile::currencySymbol() }})</h3>
         <canvas id="financeChart" height="200"></canvas>
     </div>
     <div class="bg-white p-5 rounded-xl border border-slate-200">

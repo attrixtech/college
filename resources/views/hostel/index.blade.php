@@ -44,7 +44,7 @@
             @foreach($hostels as $h)
                 <div class="p-3 rounded bg-slate-50 border border-slate-200 flex justify-between">
                     <div><strong>{{ $h->name }}</strong> ({{ $h->type }})<div class="text-slate-500">Warden: {{ $h->warden->full_name ?? 'Assigned' }}</div></div>
-                    <div class="text-right">Fee: ₹{{ number_format($h->monthly_fee) }}/mo<div class="text-slate-500">Mess: ₹{{ number_format($h->mess_fee) }}/mo</div></div>
+                    <div class="text-right">Fee: {{ \App\Support\CountryProfile::currencySymbol() }}{{ number_format($h->monthly_fee) }}/mo<div class="text-slate-500">Mess: {{ \App\Support\CountryProfile::currencySymbol() }}{{ number_format($h->mess_fee) }}/mo</div></div>
                 </div>
             @endforeach
             <div class="font-semibold pt-2">Allocated Students</div>

@@ -73,7 +73,7 @@
 
     <div class="bg-white rounded-xl border border-slate-200 overflow-x-auto">
         <div class="p-4 border-b border-slate-200">
-            <h3 class="text-sm font-semibold">Issued &amp; Overdue Books (₹5/day Fine)</h3>
+            <h3 class="text-sm font-semibold">Issued &amp; Overdue Books ({{ \App\Support\CountryProfile::currencySymbol() }}5/day Fine)</h3>
         </div>
         <table class="w-full text-left text-xs">
             <thead class="bg-slate-50 border-b text-slate-600">
@@ -87,7 +87,7 @@
                         <td class="p-3">{{ $iss->due_date }}</td>
                         <td class="p-3">
                             <span class="px-2 py-0.5 rounded {{ $iss->status === 'Overdue' ? 'bg-rose-100 text-rose-800' : 'bg-slate-100' }}">{{ $iss->status }}</span>
-                            @if($iss->fine_amount > 0)<div class="text-[10px] text-rose-600 font-semibold">Fine: ₹{{ $iss->fine_amount }}</div>@endif
+                            @if($iss->fine_amount > 0)<div class="text-[10px] text-rose-600 font-semibold">Fine: {{ \App\Support\CountryProfile::currencySymbol() }}{{ $iss->fine_amount }}</div>@endif
                         </td>
                         <td class="p-3 flex gap-1">
                             @if($iss->status !== 'Returned')

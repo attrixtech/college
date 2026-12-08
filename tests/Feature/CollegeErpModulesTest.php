@@ -9,6 +9,7 @@ use App\Models\FeePayment;
 use App\Models\Payroll;
 use App\Models\Student;
 use App\Models\User;
+use App\Support\CountryProfile;
 use Database\Seeders\CollegeErpSeeder;
 use Illuminate\Foundation\Testing\RefreshDatabase;
 use Tests\TestCase;
@@ -58,16 +59,16 @@ class CollegeErpModulesTest extends TestCase
     {
         // Wrong password rejected
         $this->post('/login', [
-            'email' => 'admin@thrumble.college',
+            'email' => CountryProfile::demoEmail('admin'),
             'password' => 'wrong-password',
         ])->assertSessionHasErrors('email');
         $this->assertGuest();
 
         // Inactive user rejected
-        $studentUser = User::where('email', 'student@thrumble.college')->firstOrFail();
+        $studentUser = User::where('email', CountryProfile::demoEmail('student'))->firstOrFail();
         $studentUser->update(['status' => 'Inactive']);
         $this->post('/login', [
-            'email' => 'student@thrumble.college',
+            'email' => CountryProfile::demoEmail('student'),
             'password' => 'password',
         ])->assertSessionHasErrors('email');
         $this->assertGuest();
@@ -75,7 +76,7 @@ class CollegeErpModulesTest extends TestCase
         // Restore active student & test proper login + RBAC
         $studentUser->update(['status' => 'Active']);
         $this->post('/login', [
-            'email' => 'student@thrumble.college',
+            'email' => CountryProfile::demoEmail('student'),
             'password' => 'password',
         ])->assertRedirect('/portal/student');
         $this->assertAuthenticatedAs($studentUser);
@@ -91,7 +92,7 @@ class CollegeErpModulesTest extends TestCase
 
         // Faculty login + RBAC
         $this->post('/login', [
-            'email' => 'faculty@thrumble.college',
+            'email' => CountryProfile::demoEmail('faculty'),
             'password' => 'password',
         ])->assertRedirect('/portal/faculty');
         $this->get('/portal/faculty')->assertStatus(200);
@@ -102,7 +103,7 @@ class CollegeErpModulesTest extends TestCase
 
         // Parent login + RBAC
         $this->post('/login', [
-            'email' => 'parent@thrumble.college',
+            'email' => CountryProfile::demoEmail('parent'),
             'password' => 'password',
         ])->assertRedirect('/portal/parent');
         $this->get('/portal/parent')->assertStatus(200);
@@ -111,7 +112,7 @@ class CollegeErpModulesTest extends TestCase
 
     public function test_all_admin_erp_module_pages_render_without_error(): void
     {
-        $admin = User::where('email', 'admin@thrumble.college')->firstOrFail();
+        $admin = User::where('email', CountryProfile::demoEmail('admin'))->firstOrFail();
         $this->actingAs($admin);
 
         $routes = [
@@ -152,7 +153,7 @@ class CollegeErpModulesTest extends TestCase
 
     public function test_printable_documents_and_portals_render_without_error(): void
     {
-        $admin = User::where('email', 'admin@thrumble.college')->firstOrFail();
+        $admin = User::where('email', CountryProfile::demoEmail('admin'))->firstOrFail();
         $this->actingAs($admin);
 
         $student = Student::firstOrFail();
@@ -179,7 +180,7 @@ class CollegeErpModulesTest extends TestCase
 
     public function test_core_workflows_work_end_to_end(): void
     {
-        $admin = User::where('email', 'admin@thrumble.college')->firstOrFail();
+        $admin = User::where('email', CountryProfile::demoEmail('admin'))->firstOrFail();
         $this->actingAs($admin);
 
         $course = \App\Models\Course::firstOrFail();

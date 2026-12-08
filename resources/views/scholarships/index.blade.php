@@ -7,7 +7,7 @@
     <h3 class="text-sm font-semibold text-slate-900 mb-3">Submit Scholarship Application</h3>
     <form method="POST" action="{{ route('scholarships.apply') }}" class="grid md:grid-cols-4 gap-3 text-xs">
         @csrf
-        <select name="scholarship_id" class="rounded border border-slate-300 px-3 py-2">@foreach($scholarships as $sch)<option value="{{ $sch->id }}">{{ $sch->name }} (₹{{ number_format($sch->amount) }})</option>@endforeach</select>
+        <select name="scholarship_id" class="rounded border border-slate-300 px-3 py-2">@foreach($scholarships as $sch)<option value="{{ $sch->id }}">{{ $sch->name }} ({{ \App\Support\CountryProfile::currencySymbol() }}{{ number_format($sch->amount) }})</option>@endforeach</select>
         <select name="student_id" class="rounded border border-slate-300 px-3 py-2">@foreach($students as $s)<option value="{{ $s->id }}">{{ $s->unique_student_id }} - {{ $s->full_name }} ({{ $s->category }})</option>@endforeach</select>
         <input type="text" name="remarks" placeholder="Income / Merit Remarks" class="rounded border border-slate-300 px-3 py-2">
         <button class="rounded-lg bg-indigo-600 text-white font-semibold py-2">Apply for Scholarship</button>
@@ -22,7 +22,7 @@
                 <tr>
                     <td class="p-3 font-medium">{{ $app->student->full_name ?? '' }} ({{ $app->student->category ?? '' }})</td>
                     <td class="p-3">{{ $app->scholarship->name ?? '' }} <div class="text-[10px] text-slate-400">{{ $app->scholarship->scheme_type ?? '' }}</div></td>
-                    <td class="p-3 font-bold">₹{{ number_format($app->scholarship->amount ?? 0) }}</td>
+                    <td class="p-3 font-bold">{{ \App\Support\CountryProfile::currencySymbol() }}{{ number_format($app->scholarship->amount ?? 0) }}</td>
                     <td class="p-3"><span class="px-2 py-0.5 rounded bg-indigo-50 text-indigo-700 font-medium">{{ $app->status }}</span></td>
                     <td class="p-3">
                         <form method="POST" action="{{ route('scholarships.status', $app) }}" class="flex gap-1">

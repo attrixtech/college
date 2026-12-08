@@ -17,7 +17,7 @@
         <input type="text" name="qualification" placeholder="Qualification (e.g. Ph.D.)" class="rounded border border-slate-300 px-3 py-2">
         <input type="number" name="experience_years" value="5" placeholder="Experience (Yrs)" class="rounded border border-slate-300 px-3 py-2">
         <input type="date" name="joining_date" value="{{ now()->toDateString() }}" class="rounded border border-slate-300 px-3 py-2">
-        <input type="number" name="basic_salary" value="50000" placeholder="Basic Salary (₹)" required class="rounded border border-slate-300 px-3 py-2">
+        <input type="number" name="basic_salary" value="50000" placeholder="Basic Salary ({{ \App\Support\CountryProfile::currencySymbol() }})" required class="rounded border border-slate-300 px-3 py-2">
         <button class="rounded-lg bg-indigo-600 text-white font-semibold py-2">Add Employee</button>
     </form>
 </div>

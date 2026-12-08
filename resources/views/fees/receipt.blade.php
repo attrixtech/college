@@ -6,8 +6,9 @@
 <div class="max-w-2xl mx-auto bg-white border border-slate-300 rounded-xl p-8">
     <div class="flex justify-between items-start border-b border-slate-200 pb-4 mb-5">
         <div>
-            <h2 class="text-xl font-bold text-slate-900">{{ $payment->student->college->name ?? 'thrumble.college' }}</h2>
+            <h2 class="text-xl font-bold text-slate-900">{{ $payment->student->college->name ?? config('branding.name') }}</h2>
             <p class="text-xs text-slate-500">Official Student Fee Receipt</p>
+            <p class="text-[11px] text-slate-400 mt-0.5">{{ $payment->student->college->campus->address ?? \App\Support\CountryProfile::fullAddress() }} &bull; {{ $payment->student->college->campus->email ?? \App\Support\CountryProfile::brandEmail('billing') }}</p>
         </div>
         <button onclick="window.print()" class="no-print px-3 py-1.5 rounded bg-indigo-600 text-white text-xs font-semibold">Print Receipt</button>
     </div>
@@ -23,13 +24,16 @@
 
     <div class="bg-emerald-50 border border-emerald-200 rounded-lg p-4 flex justify-between items-center text-base font-bold text-emerald-900 mb-6">
         <span>Amount Received</span>
-        <span>₹{{ number_format($payment->amount, 2) }}</span>
+        <span>{{ \App\Support\CountryProfile::currencySymbol() }}{{ number_format($payment->amount, 2) }}</span>
     </div>
 
     <div class="flex justify-between text-xs text-slate-500 pt-4 border-t border-slate-200">
-        <span>Balance Remaining: ₹{{ number_format($payment->feeAccount->balance_amount ?? 0, 2) }}</span>
+        <span>Balance Remaining: {{ \App\Support\CountryProfile::currencySymbol() }}{{ number_format($payment->feeAccount->balance_amount ?? 0, 2) }}</span>
         <span>Accounts Officer</span>
     </div>
+    @if(config('branding.powered_by'))
+        <div class="mt-4 pt-2 border-t border-slate-100 text-center text-[11px] text-slate-400">{{ config('branding.powered_by') }}</div>
+    @endif
 </div>
 @endsection
 

@@ -13,7 +13,7 @@ return [
     |
     */
 
-    'name' => env('APP_NAME', 'thrumble.college'),
+    'name' => env('APP_NAME', 'Campus ERP Suite'),
 
     /*
     |--------------------------------------------------------------------------
